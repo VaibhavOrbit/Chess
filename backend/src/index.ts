@@ -7,9 +7,8 @@ const gameManager = new GameManager();
 
 wss.on("connection", function connection(ws){
       gameManager.addUser(ws);
-
       ws.on("disconnect", ()=> gameManager.removeUser(ws))
-})
+}) 
 
 
 
@@ -20,4 +19,4 @@ wss.on("connection", function connection(ws){
 // You can send messages: ws.send("Hello Client!")
 // You can receive messages: ws.on("message", msg => ...)
 // You can close the connection: ws.close()
-// Every client gets its own separate ws object, even if 100 clients connect at once.
+// Every client gets its own separate ws object, even if 100 clients connect at once 
