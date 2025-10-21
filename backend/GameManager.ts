@@ -1,0 +1,55 @@
+import type { WebSocket } from "ws";
+import { INIT_GAME, MOVE } from "./Message";
+import { Game } from "./Game";
+
+export class GameManager {
+    private pendingUser: WebSocket | null; 
+    private user: WebSocket[]; 
+    private games: Game[]; 
+
+    constructor(){
+        this.pendingUser = null; 
+        this.user = []; 
+        this.games = []; 
+    }
+
+    addUser(socket: WebSocket){
+        this.user.push(socket); 
+        this.addHandler(socket);
+    }
+    
+
+    removeUser(socket: WebSocket){
+        this.user.filter(user => user != socket); 
+    }
+
+
+    addHandler(socket: WebSocket){
+        socket.on("message" , (data)=>{
+            const message = JSON.parse(data.toString());
+
+            if(message.type == INIT_GAME){
+                if(this.pendingUser){
+                    const game = new Game(this.pendingUser, socket)
+                    this.games.push(game); 
+                    this.pendingUser = null ;
+                }
+                else {
+                    this.pendingUser = socket; 
+                }
+
+            }
+
+            if(message.type === MOVE){
+                const game = this.games.find(game => game.player1 === socket || game.player2 === socket); //todo - 1 
+                if(game){
+                    game.makeMove(socket, message.move);
+                }
+            }
+
+
+        })
+
+    }
+
+}
